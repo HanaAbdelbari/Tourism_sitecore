@@ -44,7 +44,8 @@ jobs:
       - name: Run Build
         run: npx next build
         env:
+          SITECORE_EDGE_CONTEXT_ID: ${{ secrets.SITECORE_EDGE_CONTEXT_ID }}
           NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID: ${{ secrets.SITECORE_EDGE_CONTEXT_ID }}
-          SITECORE_SITE_NAME: "atlas"
+          NEXT_PUBLIC_DEFAULT_SITE_NAME: "atlas"
           NEXT_PUBLIC_DEFAULT_LANGUAGE: "en"
-          FETCH_WITH: "GraphQL"
+          SITECORE_EDITING_SECRET: "ci-dummy-editing-secret"
