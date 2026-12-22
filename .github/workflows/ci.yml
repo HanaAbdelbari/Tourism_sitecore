@@ -1,4 +1,4 @@
-name: CI Check
+﻿name: CI Check
 
 on:
   pull_request:
@@ -26,6 +26,13 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Generate Sitecore files for Type Check
+        run: |
+          npm run sitecore-tools:generate-map
+          mkdir -p .sitecore
+          echo "[]" > .sitecore/sites.json
+          echo "{}" > .sitecore/metadata.json
 
       - name: Run ESLint
         run: npm run lint
