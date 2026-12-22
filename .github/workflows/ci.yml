@@ -44,11 +44,7 @@ jobs:
       - name: Run Build
         run: npx next build
         env:
-          DISABLE_SSG_FETCH: "true"
-          NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID: "dummy-context-id-for-ci"
-          SITECORE_API_KEY: "dummy-api-key-for-ci"
-          SITECORE_API_HOST: "https://sitecorecloud.io"
+          NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID: ${{ secrets.SITECORE_EDGE_CONTEXT_ID }}
           SITECORE_SITE_NAME: "atlas"
-          GRAPH_QL_ENDPOINT: "https://sitecorecloud.io"
           NEXT_PUBLIC_DEFAULT_LANGUAGE: "en"
           FETCH_WITH: "GraphQL"
