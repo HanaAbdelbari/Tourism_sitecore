@@ -9,26 +9,34 @@ import { getFieldValue } from 'lib/component-props';
 import { buildProductJsonLd } from 'src/lib/structured-data/schema';
 import { PromoContentProps, PromoFields as Fields, PromoProps } from './promo.props';
 
+const PromoWrapper = ({
+  children,
+  styles,
+  id,
+}: {
+  children: JSX.Element;
+  styles?: string;
+  id?: string;
+}): JSX.Element => (
+  <article
+    className={`component promo ${styles}`}
+    id={id}
+    itemScope
+    itemType="https://schema.org"
+  >
+    <div className="component-content">{children}</div>
+  </article>
+);
+
 const PromoContent = (props: PromoContentProps): JSX.Element => {
   const { fields, params, renderText } = props;
   const { styles, RenderingIdentifier: id } = params;
 
-  const Wrapper = ({ children }: { children: JSX.Element }): JSX.Element => (
-    <article
-      className={`component promo ${styles}`}
-      id={id}
-      itemScope
-      itemType="https://schema.org/Product"
-    >
-      <div className="component-content">{children}</div>
-    </article>
-  );
-
   if (!fields) {
     return (
-      <Wrapper>
+      <PromoWrapper styles={styles} id={id}>
         <span className="is-empty-hint">Promo</span>
-      </Wrapper>
+      </PromoWrapper>
     );
   }
 
@@ -37,7 +45,7 @@ const PromoContent = (props: PromoContentProps): JSX.Element => {
   const promoLinkField = getFieldValue(fields.PromoLink);
 
   return (
-    <Wrapper>
+    <PromoWrapper styles={styles} id={id}>
       <>
         <figure className="field-promoicon" itemProp="image">
           <ContentSdkImage field={promoIconField} />
@@ -57,7 +65,7 @@ const PromoContent = (props: PromoContentProps): JSX.Element => {
           })}
         />
       </>
-    </Wrapper>
+    </PromoWrapper>
   );
 };
 

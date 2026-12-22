@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, JSX } from 'react';
-import { LinkField, Text, TextField, useSitecore, FieldMetadata } from '@sitecore-content-sdk/nextjs';
+import { LinkField, Text, useSitecore, FieldMetadata } from '@sitecore-content-sdk/nextjs';
 import { CompatibleLink } from 'components/content-sdk/CompatibleLink';
 import { getFieldValue } from 'lib/component-props';
 import { NavigationFields as Fields, NavigationListItemProps, NavigationProps } from './navigation.props';
@@ -37,12 +37,12 @@ const NavigationListItem: React.FC<NavigationListItemProps> = ({
   handleClick,
   relativeLevel,
 }) => {
+  const [isActive, setIsActive] = useState(false);
+  const { page } = useSitecore();
+
   if (!fields) {
     return null;
   }
-
-  const [isActive, setIsActive] = useState(false);
-  const { page } = useSitecore();
 
   const classNames = [...fields.Styles, `rel-level${relativeLevel}`, isActive ? 'active' : ''].join(
     ' '
