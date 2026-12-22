@@ -27,12 +27,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Sitecore files for Type Check
+      - name: Generate stub .sitecore files for CI
         run: |
           mkdir -p .sitecore
-          echo "[]" > .sitecore/sites.json
+          echo '[{"name":"atlas","hostName":"*","language":"en"}]' > .sitecore/sites.json
           echo '{"packages":{}}' > .sitecore/metadata.json
-          npm run sitecore-tools:build
+          echo 'import { ComponentMap } from "@sitecore-content-sdk/nextjs"; export const componentMap = new Map() as ComponentMap; export default componentMap;' > .sitecore/import-map.server.ts
+          echo 'import { ComponentMap } from "@sitecore-content-sdk/nextjs"; export const componentMap = new Map() as ComponentMap; export default componentMap;' > .sitecore/import-map.client.ts
 
       - name: Run ESLint
         run: npm run lint
@@ -41,9 +42,10 @@ jobs:
         run: npm run type-check
 
       - name: Run Build
-        run: npm run build
+        run: npx next build
         env:
           DISABLE_SSG_FETCH: "true"
+          NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID: "dummy-context-id-for-ci"
           SITECORE_API_KEY: "dummy-api-key-for-ci"
           SITECORE_API_HOST: "https://sitecorecloud.io"
           SITECORE_SITE_NAME: "atlas"
