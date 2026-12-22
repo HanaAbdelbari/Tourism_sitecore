@@ -29,10 +29,10 @@ jobs:
 
       - name: Generate Sitecore files for Type Check
         run: |
-          npm run sitecore-tools:generate-map
           mkdir -p .sitecore
           echo "[]" > .sitecore/sites.json
-          echo "{}" > .sitecore/metadata.json
+          echo '{"packages":{}}' > .sitecore/metadata.json
+          npm run sitecore-tools:build
 
       - name: Run ESLint
         run: npm run lint
