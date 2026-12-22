@@ -32,8 +32,8 @@ jobs:
           mkdir -p .sitecore
           echo '[{"name":"atlas","hostName":"*","language":"en"}]' > .sitecore/sites.json
           echo '{"packages":{}}' > .sitecore/metadata.json
-          echo 'import { ImportEntry } from "@sitecore-content-sdk/nextjs"; const importMap: ImportEntry[] = []; export default importMap;' > .sitecore/import-map.server.ts
-          echo 'import { ImportEntry } from "@sitecore-content-sdk/nextjs"; const importMap: ImportEntry[] = []; export default importMap;' > .sitecore/import-map.client.ts
+          echo 'export default [];' > .sitecore/import-map.server.ts
+          echo 'export default [];' > .sitecore/import-map.client.ts
 
       - name: Run ESLint
         run: npm run lint
