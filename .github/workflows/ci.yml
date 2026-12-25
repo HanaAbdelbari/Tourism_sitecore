@@ -1,0 +1,51 @@
+﻿name: CI Check
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/kit-nextjs-skate-park
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: examples/kit-nextjs-skate-park/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate stub .sitecore files for CI
+        run: |
+          mkdir -p .sitecore
+          echo '[{"name":"atlas","hostName":"*","language":"en"}]' > .sitecore/sites.json
+          echo '{"packages":{}}' > .sitecore/metadata.json
+          echo 'export default [];' > .sitecore/import-map.server.ts
+          echo 'export default [];' > .sitecore/import-map.client.ts
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Type Check
+        run: npm run type-check
+
+      - name: Run Build
+        run: npx next build
+        env:
+          SITECORE_EDGE_CONTEXT_ID: ${{ secrets.SITECORE_EDGE_CONTEXT_ID }}
+          NEXT_PUBLIC_SITECORE_EDGE_CONTEXT_ID: ${{ secrets.SITECORE_EDGE_CONTEXT_ID }}
+          NEXT_PUBLIC_DEFAULT_SITE_NAME: "atlas"
+          NEXT_PUBLIC_DEFAULT_LANGUAGE: "en"
+          SITECORE_EDITING_SECRET: "ci-dummy-editing-secret"

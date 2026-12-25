@@ -67,7 +67,7 @@ export const Default: React.FC<ImageProps> = (props) => {
     return <ImageDefault {...props} />;
   }
 
-  const Image = () => (
+  const imageElement = ( 
     <ContentSdkImage
       field={imageField}
       sizes="(max-width: 640px) 100vw, (max-width: 768px) 100vw, (max-width: 1024px) 90vw, 1200px"
@@ -85,10 +85,10 @@ export const Default: React.FC<ImageProps> = (props) => {
     <ImageWrapper className={`component image ${styles}`} id={typeof id === "string" ? id : undefined}>
       {shouldWrapWithLink ? (
         <CompatibleLink field={targetUrlField}>
-          <Image />
+          {imageElement}
         </CompatibleLink>
       ) : (
-        <Image />
+        imageElement
       )}
       <figcaption className="image-caption field-imagecaption">
         <Text tag="span" field={imageCaptionField} />
