@@ -16,7 +16,7 @@ type Props = {
 };
 
 function CardBase({ params, fields, look }: Props & { look: CardLook }) {
-  const t = useTranslations();
+  const t = useTranslations('atlas'); // dictionary is grouped by site name
   const locale = useLocale();
   const result = fields?.data?.item;
 
