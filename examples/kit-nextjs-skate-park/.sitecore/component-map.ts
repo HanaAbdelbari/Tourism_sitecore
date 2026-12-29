@@ -20,9 +20,6 @@ import * as Hero from 'src/components/hero/Hero';
 import * as ContentBlock from 'src/components/content-block/ContentBlock';
 import * as Container from 'src/components/container/Container';
 import * as ColumnSplitter from 'src/components/column-splitter/ColumnSplitter';
-import * as CardView from 'src/components/card/CardView';
-import * as CardRendering from 'src/components/card/CardRendering';
-import * as Card from 'src/components/card/Card';
 
 export const componentMap = new Map<string, NextjsContentSdkComponent>([
   ['BYOCWrapper', BYOCServerWrapper],
@@ -42,9 +39,6 @@ export const componentMap = new Map<string, NextjsContentSdkComponent>([
   ['ContentBlock', { ...ContentBlock, componentType: 'client' }],
   ['Container', { ...Container }],
   ['ColumnSplitter', { ...ColumnSplitter }],
-  ['CardView', { ...CardView }],
-  ['CardRendering', { ...CardRendering }],
-  ['Card', { ...Card }],
 ]);
 
 export default componentMap;
