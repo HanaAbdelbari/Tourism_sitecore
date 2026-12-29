@@ -33,9 +33,9 @@ function CardBase({ params, fields, look }: Props & { look: CardLook }) {
           currency="USD"
           locale={locale}
           tag={result.tripType?.targetItem?.name?.value}
-          priceFromLabel={t('Card_PriceFrom')}
-          noImageLabel={t('Common_NoImage')}
-          untitledLabel={t('Common_Untitled')}
+          priceFromLabel={t('PriceFrom')}
+          noImageLabel={t('NoImage')}
+          untitledLabel={t('Untitled')}
         />
       ) : (
         // Shown until the editor picks a tour or destination.
