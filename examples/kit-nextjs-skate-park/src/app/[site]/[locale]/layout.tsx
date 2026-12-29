@@ -17,7 +17,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
 
   return (
-    <html lang={locale} className={roboto.variable}>
+    <html lang={locale} dir={locale.startsWith('ar') ? 'rtl' : 'ltr'} className={roboto.variable}>
       <head>
         <link
           rel="preconnect"
