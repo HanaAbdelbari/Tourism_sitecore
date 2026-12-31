@@ -1,7 +1,7 @@
 'use client';
 
-import { JSX, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { JSX, Suspense, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { ComponentProps } from 'lib/component-props';
 
@@ -18,11 +18,29 @@ const toOptions = (list?: List): Option[] =>
     name: item.label?.value || item.name,
   }));
 
-export const Default = ({ fields, page }: Props): JSX.Element => {
+const Finder = ({ fields, page }: Props): JSX.Element => {
   const t = useTranslations(page.siteName);
   const locale = useLocale();
   const router = useRouter();
-  const [values, setValues] = useState({ destination: '', type: '', duration: '', budget: '' });
+  const searchParams = useSearchParams();
+  const fromUrl = () => ({
+    q: searchParams.get('q') ?? '',
+    destination: searchParams.get('destination') ?? '',
+    type: searchParams.get('type') ?? '',
+    duration: searchParams.get('duration') ?? '',
+    budget: searchParams.get('budget') ?? '',
+  });
+  const [values, setValues] = useState(fromUrl);
+
+  // Keep the dropdowns in step with the address (reload, back button).
+  const [lastQuery, setLastQuery] = useState(searchParams.toString());
+  if (lastQuery !== searchParams.toString()) {
+    setLastQuery(searchParams.toString());
+    setValues(fromUrl());
+  }
+
+  const usd = (amount: number) =>
+    `≤ ${new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount)}`;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -40,7 +58,7 @@ export const Default = ({ fields, page }: Props): JSX.Element => {
         value={values[name]}
         onChange={(e) => setValues({ ...values, [name]: e.target.value })}
       >
-        <option value="">{t('Finder_Any')}</option>
+        <option value="">{t('All')}</option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.name}
@@ -55,21 +73,37 @@ export const Default = ({ fields, page }: Props): JSX.Element => {
       className="component container mx-auto grid items-end gap-3 p-4 text-start sm:grid-cols-2 lg:grid-cols-5"
       onSubmit={submit}
     >
-      {select('destination', t('Finder_Destination'), toOptions(fields?.data?.destinations))}
-      {select('duration', t('Finder_Duration'), [
-        { id: '1-3', name: t('Finder_Days1to3') },
-        { id: '4-7', name: t('Finder_Days4to7') },
-        { id: '8-60', name: t('Finder_Days8Plus') },
+      <label className="flex flex-col gap-1 sm:col-span-full">
+        <span className="text-sm font-medium">{t('Search')}</span>
+        <input
+          type="search"
+          className="rounded-md border p-2"
+          placeholder={t('SearchPlaceholder')}
+          value={values.q}
+          onChange={(e) => setValues({ ...values, q: e.target.value })}
+        />
+      </label>
+      {select('destination', t('Destination'), toOptions(fields?.data?.destinations))}
+      {select('duration', t('Duration'), [
+        { id: '1-3', name: `1-3 ${t('Days')}` },
+        { id: '4-7', name: `4-7 ${t('Days')}` },
+        { id: '8-60', name: `8+ ${t('Days')}` },
       ])}
-      {select('budget', t('Finder_Budget'), [
-        { id: '500', name: t('Finder_Under500') },
-        { id: '1000', name: t('Finder_Under1000') },
-        { id: '2000', name: t('Finder_Under2000') },
+      {select('budget', t('Budget'), [
+        { id: '500', name: usd(500) },
+        { id: '1000', name: usd(1000) },
+        { id: '2000', name: usd(2000) },
       ])}
-      {select('type', t('Finder_TripType'), toOptions(fields?.data?.tripTypes))}
+      {select('type', t('TripType'), toOptions(fields?.data?.tripTypes))}
       <button type="submit" className="rounded-md border px-4 py-2 font-semibold">
-        {t('Finder_Search')}
+        {t('Search')}
       </button>
     </form>
   );
 };
+
+export const Default = (props: Props): JSX.Element => (
+  <Suspense>
+    <Finder {...props} />
+  </Suspense>
+);
