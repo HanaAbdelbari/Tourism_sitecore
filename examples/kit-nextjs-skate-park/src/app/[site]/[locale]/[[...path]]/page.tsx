@@ -14,6 +14,11 @@ import Providers from "src/Providers";
 import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { getBaseUrl } from "src/lib/utils";
+import {
+  fetchItineraryData,
+  fetchTripFinderData,
+  fetchTourCarouselData,
+} from "src/lib/tour-graphql";
 
 type PageProps = {
   params: Promise<{
@@ -57,6 +62,69 @@ export default async function Page({ params }: PageProps) {
     {},
     components,
   );
+
+  // Fallback: fetch GraphQL data directly when Layout Service doesn't attach it
+  const route = page.layout.sitecore.route;
+  const routeItemId = route?.itemId;
+  const placeholders = route?.placeholders ?? {};
+
+  for (const renderings of Object.values(placeholders)) {
+    if (!Array.isArray(renderings)) continue;
+
+    for (const rendering of renderings as Array<{
+      uid?: string;
+      componentName?: string;
+      fields?: Record<string, unknown>;
+    }>) {
+      if (!rendering?.uid) continue;
+
+      const existing = componentProps[rendering.uid] as
+        | { fields?: Record<string, unknown> }
+        | undefined;
+      const hasData = Boolean(
+        (rendering.fields as { data?: unknown } | undefined)?.data ||
+          (existing?.fields as { data?: unknown } | undefined)?.data
+      );
+
+      if (hasData) continue;
+
+      if (rendering.componentName === "ItineraryAccordion" && routeItemId) {
+        const data = await fetchItineraryData(routeItemId, locale);
+        console.log("[tour-graphql] itinerary fetched:", Boolean(data));
+        if (data) {
+          rendering.fields = { ...(rendering.fields ?? {}), data };
+          componentProps[rendering.uid] = {
+            ...(existing ?? {}),
+            fields: { data },
+          };
+        }
+      }
+
+      if (rendering.componentName === "TripFinderBox") {
+        const data = await fetchTripFinderData(locale);
+        console.log("[tour-graphql] trip finder fetched:", Boolean(data));
+        if (data) {
+          rendering.fields = { ...(rendering.fields ?? {}), data };
+          componentProps[rendering.uid] = {
+            ...(existing ?? {}),
+            fields: { data },
+          };
+        }
+      }
+
+      if (rendering.componentName === "TourCarousel") {
+        const data = await fetchTourCarouselData(locale);
+        console.log("[tour-graphql] tour carousel fetched:", Boolean(data));
+        if (data) {
+          rendering.fields = { ...(rendering.fields ?? {}), data };
+          componentProps[rendering.uid] = {
+            ...(existing ?? {}),
+            fields: { data },
+          };
+        }
+      }
+    }
+  }
 
   return (
     <NextIntlClientProvider>

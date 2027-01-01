@@ -39,7 +39,7 @@ export const Default = ({ fields, page }: Props): JSX.Element => {
 
   return (
     <section className="component container mx-auto p-4">
-      <h2 className="mb-3 text-2xl font-semibold">{t('Home_LatestPosts')}</h2>
+      <h2 className="mb-3 text-2xl font-semibold">{t('FeaturedPost')}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map((post) => {
           const photo = post.image?.jsonValue;
@@ -48,7 +48,7 @@ export const Default = ({ fields, page }: Props): JSX.Element => {
               key={post.id}
               look="article"
               href={post.url && `${prefix}${post.url.path}`}
-              noImageLabel={t('Common_NoImage')}
+              noImageLabel={t('NoImage')}
               image={
                 photo?.value?.src ? (
                   <NextImage field={photo} width={600} height={450} className="h-full w-full object-cover" />
