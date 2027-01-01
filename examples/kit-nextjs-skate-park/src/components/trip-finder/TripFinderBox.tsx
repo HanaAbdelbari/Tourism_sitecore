@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, JSX, Suspense, useState } from 'react';
+import { JSX, Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { ComponentProps } from 'lib/component-props';
@@ -31,6 +32,16 @@ const Finder = ({ fields, page }: Props): JSX.Element => {
     budget: searchParams.get('budget') ?? '',
   });
   const [values, setValues] = useState(fromUrl);
+
+  // Keep the dropdowns in step with the address (reload, back button).
+  const [lastQuery, setLastQuery] = useState(searchParams.toString());
+  if (lastQuery !== searchParams.toString()) {
+    setLastQuery(searchParams.toString());
+    setValues(fromUrl());
+  }
+
+  const usd = (amount: number) =>
+    `≤ ${new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount)}`;
 
   // Keep the dropdowns in step with the address (reload, back button).
   const [lastQuery, setLastQuery] = useState(searchParams.toString());
