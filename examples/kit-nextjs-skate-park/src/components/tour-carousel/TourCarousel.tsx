@@ -33,9 +33,9 @@ const Carousel = ({ items, title, siteName }: { items: Tour[]; title: string; si
               look="tour"
               currency="USD"
               locale={locale}
-              priceFromLabel={t('Card_PriceFrom')}
-              noImageLabel={t('Common_NoImage')}
-              untitledLabel={t('Common_Untitled')}
+              priceFromLabel={t('PriceFrom')}
+              noImageLabel={t('NoImage')}
+              untitledLabel={t('Untitled')}
             />
           </div>
         ))}
@@ -49,7 +49,7 @@ export const Default = ({ fields, page }: Props): JSX.Element => {
   const t = useTranslations(page.siteName);
   const all = fields?.data?.tours?.children?.results ?? [];
   const items = all.filter((tour) => Boolean(tour.featured?.jsonValue?.value));
-  return <Carousel items={items} title={t('Carousel_Featured')} siteName={page.siteName ?? ''} />;
+  return <Carousel items={items} title={t('FeaturedPost')} siteName={page.siteName ?? ''} />;
 };
 
 /* Destination page: tours that go to this destination */
@@ -58,5 +58,5 @@ export const ByDestination = ({ fields, page }: Props): JSX.Element => {
   const all = fields?.data?.tours?.children?.results ?? [];
   const current = clean(page.layout.sitecore.route?.itemId ?? '');
   const items = all.filter((tour) => current && clean(tour.destinations?.value ?? '').includes(current));
-  return <Carousel items={items} title={t('Carousel_ByDestination')} siteName={page.siteName ?? ''} />;
+  return <Carousel items={items} title={t('ToursInDestination')} siteName={page.siteName ?? ''} />;
 };

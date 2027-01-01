@@ -26,9 +26,9 @@ export const Default = ({ fields, page }: Props): JSX.Element => {
           look="destination"
           currency="USD"
           locale={locale}
-          priceFromLabel={t('Card_PriceFrom')}
-          noImageLabel={t('Common_NoImage')}
-          untitledLabel={t('Common_Untitled')}
+          priceFromLabel={t('PriceFrom')}
+          noImageLabel={t('NoImage')}
+          untitledLabel={t('Untitled')}
         />
       ))}
     </section>
