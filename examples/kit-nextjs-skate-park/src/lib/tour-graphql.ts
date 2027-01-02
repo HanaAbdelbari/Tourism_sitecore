@@ -3,6 +3,21 @@ type GraphQLResponse<T> = {
   errors?: Array<{ message: string }>;
 };
 
+type FieldJson<T = unknown> = { jsonValue?: { value?: T; src?: string } | null } | null;
+
+type TourCardItem = {
+  id: string;
+  name: string;
+  url?: { path?: string } | null;
+  featured?: { jsonValue?: { value?: boolean } } | null;
+  destinations?: { value?: string } | null;
+  cardTitle?: FieldJson<string>;
+  cardPhoto?: FieldJson<string>;
+  cardDuration?: FieldJson<string>;
+  summary?: FieldJson<string>;
+  priceUsd?: FieldJson<number>;
+};
+
 async function runQuery<T>(
   query: string,
   variables?: Record<string, unknown>
@@ -109,8 +124,33 @@ export async function fetchTripFinderData(language = 'en') {
   return runQuery(query, { language });
 }
 
-export async function fetchTourCarouselData(language = 'en') {
+async function fetchTourCardDetails(
+  id: string,
+  language: string
+): Promise<Partial<TourCardItem> | null> {
+  const normalizedId = id.replace(/[{}]/g, '');
   const query = `
+    query TourCardDetails($id: String!, $language: String!) {
+      item(path: $id, language: $language) {
+        url { path }
+        cardTitle: field(name: "Card Title") { jsonValue }
+        cardPhoto: field(name: "Card Photo") { jsonValue }
+        cardDuration: field(name: "Card Duration") { jsonValue }
+        summary: field(name: "Summary") { jsonValue }
+        priceUsd: field(name: "Price USD") { jsonValue }
+      }
+    }
+  `;
+
+  const res = await runQuery<{ item?: Partial<TourCardItem> | null }>(query, {
+    id: normalizedId,
+    language,
+  });
+  return res?.item ?? null;
+}
+
+export async function fetchTourCarouselData(language = 'en') {
+  const listQuery = `
     query TourCarousel($language: String!) {
       tours: item(path: "/sitecore/content/bonsoir-ca-va/atlas/Home/tours", language: $language) {
         children(first: 10) {
@@ -125,5 +165,31 @@ export async function fetchTourCarouselData(language = 'en') {
     }
   `;
 
-  return runQuery(query, { language });
+  const base = await runQuery<{
+    tours?: { children?: { results: TourCardItem[] } };
+  }>(listQuery, { language });
+
+  const results = base?.tours?.children?.results ?? [];
+  if (!results.length) return base;
+
+  const enriched = await Promise.all(
+    results.map(async (tour) => {
+      const details = await fetchTourCardDetails(tour.id, language);
+      const merged = details ? { ...tour, ...details } : tour;
+      return {
+        ...merged,
+        cardTitle: merged.cardTitle?.jsonValue?.value
+          ? merged.cardTitle
+          : { jsonValue: { value: tour.name } },
+      };
+    })
+  );
+
+  return {
+    tours: {
+      children: {
+        results: enriched,
+      },
+    },
+  };
 }

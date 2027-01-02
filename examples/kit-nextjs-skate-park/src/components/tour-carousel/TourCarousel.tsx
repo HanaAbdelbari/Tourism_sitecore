@@ -46,17 +46,15 @@ const Carousel = ({ items, title, siteName }: { items: Tour[]; title: string; si
 
 /* Home: tours with Featured ticked */
 export const Default = ({ fields, page }: Props): JSX.Element => {
-  const t = useTranslations(page.siteName);
   const all = fields?.data?.tours?.children?.results ?? [];
   const items = all.filter((tour) => Boolean(tour.featured?.jsonValue?.value));
-  return <Carousel items={items} title={t('FeaturedPost')} siteName={page.siteName ?? ''} />;
+  return <Carousel items={items} title="Featured tours" siteName={page.siteName ?? ''} />;
 };
 
 /* Destination page: tours that go to this destination */
 export const ByDestination = ({ fields, page }: Props): JSX.Element => {
-  const t = useTranslations(page.siteName);
   const all = fields?.data?.tours?.children?.results ?? [];
   const current = clean(page.layout.sitecore.route?.itemId ?? '');
   const items = all.filter((tour) => current && clean(tour.destinations?.value ?? '').includes(current));
-  return <Carousel items={items} title={t('ToursInDestination')} siteName={page.siteName ?? ''} />;
+  return <Carousel items={items} title="Tours in this destination" siteName={page.siteName ?? ''} />;
 };
